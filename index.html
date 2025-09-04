@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coding Snippets Log App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f4f4f9;
+      color: #333;
+      line-height: 1.5;
+    }
+
+    header {
+      background: #4CAF50;
+      color: white;
+      text-align: center;
+      padding: 1rem;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 20px auto;
+      padding: 20px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 150px;
+      padding: 10px;
+      font-family: monospace;
+      font-size: 14px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      resize: vertical;
+    }
+
+    button {
+      background: #4CAF50;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      margin-top: 10px;
+      cursor: pointer;
+      border-radius: 6px;
+      font-size: 16px;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: #45a049;
+    }
+
+    .snippet {
+      background: #f9f9f9;
+      padding: 12px;
+      margin: 10px 0;
+      border-left: 4px solid #4CAF50;
+      font-family: monospace;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      border-radius: 6px;
+
+      display: flex;                /* ✅ Fix: Flex layout */
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .snippet span {
+      flex: 1;                      /* ✅ Text takes remaining space */
+    }
+
+    .delete-btn {
+      background: #e74c3c;
+      border: none;
+      color: white;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+      flex-shrink: 0;              /* ✅ Prevents button shrinking */
+    }
+    .delete-btn:hover {
+      background: #c0392b;
+    }
+
+    nav {
+      text-align: center;
+      margin: 15px;
+    }
+    nav a {
+      margin: 0 15px;
+      text-decoration: none;
+      color: #4CAF50;
+      font-weight: bold;
+      font-size: 16px;
+    }
+    nav a:hover {
+      text-decoration: underline;
+    }
+
+    img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 20px auto;
+    }
+
+    /* ✅ Responsive Design */
+    @media (max-width: 768px) {
+      header h1 {
+        font-size: 22px;
+      }
+      nav a {
+        display: inline-block;
+        margin: 8px;
+        font-size: 14px;
+      }
+      .container {
+        margin: 12px;
+        padding: 15px;
+      }
+      button {
+        width: 100%;
+      }
+      textarea {
+        font-size: 13px;
+      }
+      .snippet {
+        flex-direction: column;     /* ✅ Stack text & button */
+        align-items: flex-start;
+      }
+      .delete-btn {
+        width: 100%;                /* ✅ Full-width button on mobile */
+      }
+    }
+
+    @media (max-width: 480px) {
+      header h1 {
+        font-size: 20px;
+      }
+      nav a {
+        display: block;
+        margin: 10px 0;
+        font-size: 14px;
+      }
+      textarea {
+        padding: 20px;
+        min-height: 120px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>📒 Coding Snippets Log App</h1>
+  </header>
+
+  <nav>
+    <a href="#" onclick="showPage('welcome')">Welcome</a>
+    <a href="#" onclick="showPage('log')">Log Snippets</a>
+  </nav>
+
+  <div id="welcome" class="container">
+    <h2>Welcome 👋</h2>
+    <p>This app helps you save and manage your coding snippets locally on your device.</p>
+    <img src="https://img.icons8.com/?size=200&id=13441&format=png" alt="coding image">
+  </div>
+
+  <div id="log" class="container" style="display:none;">
+    <h2>Log Your Snippet</h2>
+    <textarea id="snippetInput" placeholder="Write or paste your code snippet here..."></textarea>
+    <br>
+    <button onclick="saveSnippet()">💾 Save Snippet</button>
+
+    <h3>Saved Snippets:</h3>
+    <div id="snippetList"></div>
+  </div>
+
+  <script>
+    function showPage(page) {
+      document.getElementById('welcome').style.display = (page === 'welcome') ? 'block' : 'none';
+      document.getElementById('log').style.display = (page === 'log') ? 'block' : 'none';
+    }
+
+    function saveSnippet() {
+      let snippet = document.getElementById('snippetInput').value.trim();
+      if (!snippet) {
+        alert("Please enter a snippet!");
+        return;
+      }
+
+      let snippets = JSON.parse(localStorage.getItem('snippets')) || [];
+      snippets.push(snippet);
+      localStorage.setItem('snippets', JSON.stringify(snippets));
+
+      document.getElementById('snippetInput').value = "";
+      loadSnippets();
+    }
+
+    function loadSnippets() {
+      let snippets = JSON.parse(localStorage.getItem('snippets')) || [];
+      let snippetList = document.getElementById('snippetList');
+      snippetList.innerHTML = "";
+
+      snippets.forEach((s, i) => {
+        let div = document.createElement('div');
+        div.className = "snippet";
+
+        let text = document.createElement("span");
+        text.textContent = s;
+
+        // Add Delete button
+        let delBtn = document.createElement("button");
+        delBtn.textContent = "Delete";
+        delBtn.className = "delete-btn";
+        delBtn.onclick = function() {
+          deleteSnippet(i);
+        };
+
+        div.appendChild(text);
+        div.appendChild(delBtn);
+        snippetList.appendChild(div);
+      });
+    }
+
+    function deleteSnippet(index) {
+      let snippets = JSON.parse(localStorage.getItem('snippets')) || [];
+      snippets.splice(index, 1); // remove selected snippet
+      localStorage.setItem('snippets', JSON.stringify(snippets));
+      loadSnippets();
+    }
+
+    // Load snippets on startup
+    window.onload = loadSnippets;
+  </script>
+
+</body>
+</html>
